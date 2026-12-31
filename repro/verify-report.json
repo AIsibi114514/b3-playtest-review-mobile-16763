@@ -1,0 +1,15 @@
+{
+  "verified_at_utc": "2026-12-31T01:33:52.181Z",
+  "annotated_tags": {
+    "v0.4.0-mobile-beta": "07169f37849a6fee853b68481df1ce21d63d6ac7",
+    "v0.5.0-touch-fix": "b7f49b2292f364c1c003119a18c55b06974af3b7",
+    "v0.6.0-gold": "613db0b84710b63c8204bc17fa8c2b6aeaf528c0"
+  },
+  "ok": true,
+  "schema_errors": 0,
+  "total_sessions": 16,
+  "total_issues": 20,
+  "automated_bugs": 8,
+  "png_verified": 16,
+  "errors": []
+}

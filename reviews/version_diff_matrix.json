@@ -1,0 +1,50 @@
+{
+  "project": "ThumbPulse Dodge (Mobile Portrait 390x844)",
+  "viewport": "390x844",
+  "versions": [
+    {
+      "git_tag": "v0.4.0-mobile-beta",
+      "commit_sha": "07169f37849a6fee853b68481df1ce21d63d6ac7",
+      "session_count": 5,
+      "completion_rate": 0.4,
+      "avg_touch_feel": 2.0,
+      "avg_portrait_fit": 2.6,
+      "avg_stability": 2.1,
+      "avg_overall": 2.1,
+      "open_p0_p1_bugs": 6,
+      "fixed_bug_ids": []
+    },
+    {
+      "git_tag": "v0.5.0-touch-fix",
+      "commit_sha": "b7f49b2292f364c1c003119a18c55b06974af3b7",
+      "session_count": 5,
+      "completion_rate": 0.6,
+      "avg_touch_feel": 3.4,
+      "avg_portrait_fit": 4.1,
+      "avg_stability": 2.3,
+      "avg_overall": 3.1,
+      "open_p0_p1_bugs": 5,
+      "fixed_bug_ids": ["BUG-001", "BUG-004", "BUG-007"]
+    },
+    {
+      "git_tag": "v0.6.0-gold",
+      "commit_sha": "613db0b84710b63c8204bc17fa8c2b6aeaf528c0",
+      "session_count": 6,
+      "completion_rate": 1.0,
+      "avg_touch_feel": 4.7,
+      "avg_portrait_fit": 4.8,
+      "avg_stability": 4.9,
+      "avg_overall": 4.8,
+      "open_p0_p1_bugs": 0,
+      "fixed_bug_ids": ["BUG-002", "BUG-003", "BUG-005", "BUG-006", "BUG-008"]
+    }
+  ],
+  "convergence_summary": {
+    "overall_rating_delta": 2.7,
+    "touch_feel_delta": 2.7,
+    "portrait_fit_delta": 2.2,
+    "completion_rate_delta": 0.6,
+    "p0_p1_remaining_on_gold": 0,
+    "automated_repro_passed": 8
+  }
+}

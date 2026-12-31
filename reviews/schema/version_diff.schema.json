@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://thumbpulse.example.invalid/schemas/version_diff.schema.json",
+  "title": "ThumbPulse Dodge Cross-Version Playtest Convergence Matrix",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["project", "viewport", "versions", "convergence_summary"],
+  "properties": {
+    "project": { "type": "string", "minLength": 3 },
+    "viewport": { "type": "string", "const": "390x844" },
+    "versions": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "git_tag",
+          "commit_sha",
+          "session_count",
+          "completion_rate",
+          "avg_touch_feel",
+          "avg_portrait_fit",
+          "avg_stability",
+          "avg_overall",
+          "open_p0_p1_bugs",
+          "fixed_bug_ids"
+        ],
+        "properties": {
+          "git_tag": {
+            "type": "string",
+            "enum": ["v0.4.0-mobile-beta", "v0.5.0-touch-fix", "v0.6.0-gold"]
+          },
+          "commit_sha": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+          "session_count": { "type": "integer", "minimum": 1 },
+          "completion_rate": { "type": "number", "minimum": 0, "maximum": 1 },
+          "avg_touch_feel": { "type": "number", "minimum": 1, "maximum": 5 },
+          "avg_portrait_fit": { "type": "number", "minimum": 1, "maximum": 5 },
+          "avg_stability": { "type": "number", "minimum": 1, "maximum": 5 },
+          "avg_overall": { "type": "number", "minimum": 1, "maximum": 5 },
+          "open_p0_p1_bugs": { "type": "integer", "minimum": 0 },
+          "fixed_bug_ids": {
+            "type": "array",
+            "items": { "type": "string", "pattern": "^BUG-[0-9]{3}$" }
+          }
+        }
+      }
+    },
+    "convergence_summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "overall_rating_delta",
+        "touch_feel_delta",
+        "portrait_fit_delta",
+        "completion_rate_delta",
+        "p0_p1_remaining_on_gold",
+        "automated_repro_passed"
+      ],
+      "properties": {
+        "overall_rating_delta": { "type": "number" },
+        "touch_feel_delta": { "type": "number" },
+        "portrait_fit_delta": { "type": "number" },
+        "completion_rate_delta": { "type": "number" },
+        "p0_p1_remaining_on_gold": { "type": "integer", "const": 0 },
+        "automated_repro_passed": { "type": "integer", "const": 8 }
+      }
+    }
+  }
+}

@@ -1,0 +1,241 @@
+{
+  "generated_at_utc": "2026-12-31T01:31:27.067Z",
+  "viewport": "390x844",
+  "mobile_context": {
+    "isMobile": true,
+    "hasTouch": true,
+    "deviceScaleFactor": 1
+  },
+  "tags": {
+    "v0.4.0-mobile-beta": "07169f37849a6fee853b68481df1ce21d63d6ac7",
+    "v0.5.0-touch-fix": "b7f49b2292f364c1c003119a18c55b06974af3b7",
+    "v0.6.0-gold": "613db0b84710b63c8204bc17fa8c2b6aeaf528c0"
+  },
+  "summary": {
+    "total_bugs": 8,
+    "passed_bugs": 8,
+    "total_screenshots": 16,
+    "total_errors": 0,
+    "all_passed": true
+  },
+  "results": [
+    {
+      "bug_id": "BUG-001",
+      "scene_id": "dodge_lane",
+      "ui_selector": "[data-testid=\"touch-stage\"]",
+      "buggy_tag": "v0.4.0-mobile-beta",
+      "buggy_commit": "07169f37849a6fee853b68481df1ce21d63d6ac7",
+      "fixed_tag": "v0.6.0-gold",
+      "fixed_commit": "613db0b84710b63c8204bc17fa8c2b6aeaf528c0",
+      "repro": true,
+      "fixed": true,
+      "passed": true,
+      "console_errors": 0,
+      "page_errors": 0,
+      "buggy_observation": {
+        "laneAfterOverflow": 3,
+        "laneFrozenAfterOverflow": true,
+        "laneAfterRecoverLeft": 3,
+        "laneFrozenAfterRecover": true
+      },
+      "fixed_observation": {
+        "laneAfterOverflow": 2,
+        "laneFrozenAfterOverflow": false,
+        "laneAfterRecoverLeft": 1,
+        "laneFrozenAfterRecover": false
+      },
+      "buggy_screenshot": "repro/screenshots/BUG-001_buggy.png",
+      "fixed_screenshot": "repro/screenshots/BUG-001_fixed.png"
+    },
+    {
+      "bug_id": "BUG-002",
+      "scene_id": "dodge_lane",
+      "ui_selector": "[data-testid=\"btn-pause\"]",
+      "buggy_tag": "v0.5.0-touch-fix",
+      "buggy_commit": "b7f49b2292f364c1c003119a18c55b06974af3b7",
+      "fixed_tag": "v0.6.0-gold",
+      "fixed_commit": "613db0b84710b63c8204bc17fa8c2b6aeaf528c0",
+      "repro": true,
+      "fixed": true,
+      "passed": true,
+      "console_errors": 0,
+      "page_errors": 0,
+      "buggy_observation": {
+        "laneBefore": 1,
+        "laneAfterPauseTap": 2,
+        "sceneAfterPauseTap": "pause_drawer"
+      },
+      "fixed_observation": {
+        "laneBefore": 1,
+        "laneAfterPauseTap": 1,
+        "sceneAfterPauseTap": "pause_drawer"
+      },
+      "buggy_screenshot": "repro/screenshots/BUG-002_buggy.png",
+      "fixed_screenshot": "repro/screenshots/BUG-002_fixed.png"
+    },
+    {
+      "bug_id": "BUG-003",
+      "scene_id": "dodge_lane",
+      "ui_selector": "[data-testid=\"btn-dash\"]",
+      "buggy_tag": "v0.5.0-touch-fix",
+      "buggy_commit": "b7f49b2292f364c1c003119a18c55b06974af3b7",
+      "fixed_tag": "v0.6.0-gold",
+      "fixed_commit": "613db0b84710b63c8204bc17fa8c2b6aeaf528c0",
+      "repro": true,
+      "fixed": true,
+      "passed": true,
+      "console_errors": 0,
+      "page_errors": 0,
+      "buggy_observation": {
+        "energyBefore": 50,
+        "energyAfterDoubleTap": -30
+      },
+      "fixed_observation": {
+        "energyBefore": 50,
+        "energyAfterDoubleTap": 10
+      },
+      "buggy_screenshot": "repro/screenshots/BUG-003_buggy.png",
+      "fixed_screenshot": "repro/screenshots/BUG-003_fixed.png"
+    },
+    {
+      "bug_id": "BUG-004",
+      "scene_id": "score_modal",
+      "ui_selector": "[data-testid=\"score-modal\"]",
+      "buggy_tag": "v0.4.0-mobile-beta",
+      "buggy_commit": "07169f37849a6fee853b68481df1ce21d63d6ac7",
+      "fixed_tag": "v0.6.0-gold",
+      "fixed_commit": "613db0b84710b63c8204bc17fa8c2b6aeaf528c0",
+      "repro": true,
+      "fixed": true,
+      "passed": true,
+      "console_errors": 0,
+      "page_errors": 0,
+      "buggy_observation": {
+        "viewportWidth": 390,
+        "docScrollWidth": 390,
+        "modalWidth": 448,
+        "modalRight": 419
+      },
+      "fixed_observation": {
+        "viewportWidth": 390,
+        "docScrollWidth": 390,
+        "modalWidth": 350,
+        "modalRight": 370
+      },
+      "buggy_screenshot": "repro/screenshots/BUG-004_buggy.png",
+      "fixed_screenshot": "repro/screenshots/BUG-004_fixed.png"
+    },
+    {
+      "bug_id": "BUG-005",
+      "scene_id": "dodge_lane",
+      "ui_selector": "[data-testid=\"hud-shield\"]",
+      "buggy_tag": "v0.5.0-touch-fix",
+      "buggy_commit": "b7f49b2292f364c1c003119a18c55b06974af3b7",
+      "fixed_tag": "v0.6.0-gold",
+      "fixed_commit": "613db0b84710b63c8204bc17fa8c2b6aeaf528c0",
+      "repro": true,
+      "fixed": true,
+      "passed": true,
+      "console_errors": 0,
+      "page_errors": 0,
+      "buggy_observation": {
+        "shieldAcquired": true,
+        "hpBeforeHit": 3,
+        "hpAfterHit": 2,
+        "shieldAfterHit": true,
+        "lastEvent": "obstacle_pierced_shield_bug"
+      },
+      "fixed_observation": {
+        "shieldAcquired": true,
+        "hpBeforeHit": 3,
+        "hpAfterHit": 3,
+        "shieldAfterHit": false,
+        "lastEvent": "shield_blocked_obstacle"
+      },
+      "buggy_screenshot": "repro/screenshots/BUG-005_buggy.png",
+      "fixed_screenshot": "repro/screenshots/BUG-005_fixed.png"
+    },
+    {
+      "bug_id": "BUG-006",
+      "scene_id": "pause_drawer",
+      "ui_selector": "[data-testid=\"hud-timer\"]",
+      "buggy_tag": "v0.5.0-touch-fix",
+      "buggy_commit": "b7f49b2292f364c1c003119a18c55b06974af3b7",
+      "fixed_tag": "v0.6.0-gold",
+      "fixed_commit": "613db0b84710b63c8204bc17fa8c2b6aeaf528c0",
+      "repro": true,
+      "fixed": true,
+      "passed": true,
+      "console_errors": 0,
+      "page_errors": 0,
+      "buggy_observation": {
+        "sceneAtBg": "dodge_lane",
+        "pausedAtBg": false,
+        "timeAtBgMs": 60000,
+        "timeAfterWaitMs": 59550,
+        "drainedMs": 450
+      },
+      "fixed_observation": {
+        "sceneAtBg": "pause_drawer",
+        "pausedAtBg": true,
+        "timeAtBgMs": 60000,
+        "timeAfterWaitMs": 60000,
+        "drainedMs": 0
+      },
+      "buggy_screenshot": "repro/screenshots/BUG-006_buggy.png",
+      "fixed_screenshot": "repro/screenshots/BUG-006_fixed.png"
+    },
+    {
+      "bug_id": "BUG-007",
+      "scene_id": "touch_tutorial",
+      "ui_selector": "[data-testid=\"tutorial-dismiss\"]",
+      "buggy_tag": "v0.4.0-mobile-beta",
+      "buggy_commit": "07169f37849a6fee853b68481df1ce21d63d6ac7",
+      "fixed_tag": "v0.6.0-gold",
+      "fixed_commit": "613db0b84710b63c8204bc17fa8c2b6aeaf528c0",
+      "repro": true,
+      "fixed": true,
+      "passed": true,
+      "console_errors": 0,
+      "page_errors": 0,
+      "buggy_observation": {
+        "hitTargetAtStageRight": "DIV",
+        "blockedByTutorialOverlay": true,
+        "laneAfterStageRightTap": 1
+      },
+      "fixed_observation": {
+        "hitTargetAtStageRight": "game-canvas",
+        "blockedByTutorialOverlay": false,
+        "laneAfterStageRightTap": 2
+      },
+      "buggy_screenshot": "repro/screenshots/BUG-007_buggy.png",
+      "fixed_screenshot": "repro/screenshots/BUG-007_fixed.png"
+    },
+    {
+      "bug_id": "BUG-008",
+      "scene_id": "score_modal",
+      "ui_selector": "[data-testid=\"hud-best-score\"]",
+      "buggy_tag": "v0.5.0-touch-fix",
+      "buggy_commit": "b7f49b2292f364c1c003119a18c55b06974af3b7",
+      "fixed_tag": "v0.6.0-gold",
+      "fixed_commit": "613db0b84710b63c8204bc17fa8c2b6aeaf528c0",
+      "repro": true,
+      "fixed": true,
+      "passed": true,
+      "console_errors": 0,
+      "page_errors": 0,
+      "buggy_observation": {
+        "bestScoreRaw": "12050",
+        "storedRaw": "12050",
+        "hudText": "Best: 12050"
+      },
+      "fixed_observation": {
+        "bestScoreRaw": "120",
+        "storedRaw": "120",
+        "hudText": "Best: 120"
+      },
+      "buggy_screenshot": "repro/screenshots/BUG-008_buggy.png",
+      "fixed_screenshot": "repro/screenshots/BUG-008_fixed.png"
+    }
+  ]
+}

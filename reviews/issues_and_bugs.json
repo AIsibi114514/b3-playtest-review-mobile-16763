@@ -1,0 +1,474 @@
+[
+  {
+    "issue_id": "BUG-001",
+    "category": "touch_input",
+    "severity": "P0",
+    "title": "Rapid lateral swipe/tap past outer rail pushes lane out of bounds (3) and freezes steering",
+    "git_tag": "v0.4.0-mobile-beta",
+    "commit_sha": "07169f37849a6fee853b68481df1ce21d63d6ac7",
+    "fixed_in_tag": "v0.5.0-touch-fix",
+    "fixed_commit_sha": "b7f49b2292f364c1c003119a18c55b06974af3b7",
+    "scene_id": "dodge_lane",
+    "ui_selector": "[data-testid=\"touch-stage\"]",
+    "viewport": "390x844",
+    "automated_repro": true,
+    "repro_steps": [
+      "Launch v0.4.0-mobile-beta at 390x844 mobile viewport and tap [data-testid=\"btn-start\"].",
+      "Trigger two rapid right-lane shifts from center lane 1 via [data-testid=\"btn-right\"] or stage swipe.",
+      "Attempt to recover leftward with [data-testid=\"btn-left\"] and inspect lane/laneFrozen telemetry."
+    ],
+    "expected_behavior": "Lane index clamps safely at 2 without entering a frozen state, and subsequent left input returns the ship to lane 1.",
+    "actual_behavior": "Lane advances to invalid index 3, sets laneFrozen=true, displays LANE OUT OF BOUNDS banner, and ignores subsequent left steering.",
+    "root_cause": "shiftLane() in game-target/src/engine.ts incremented state.lane without clamping to [0, 2] and latched laneFrozen on out-of-range index.",
+    "evidence_screenshots": [
+      "repro/screenshots/BUG-001_buggy.png",
+      "repro/screenshots/BUG-001_fixed.png"
+    ]
+  },
+  {
+    "issue_id": "BUG-002",
+    "category": "touch_input",
+    "severity": "P1",
+    "title": "Virtual pause button tap leaks pointerdown to track stage and shifts lane rightward",
+    "git_tag": "v0.5.0-touch-fix",
+    "commit_sha": "b7f49b2292f364c1c003119a18c55b06974af3b7",
+    "fixed_in_tag": "v0.6.0-gold",
+    "fixed_commit_sha": "613db0b84710b63c8204bc17fa8c2b6aeaf528c0",
+    "scene_id": "dodge_lane",
+    "ui_selector": "[data-testid=\"btn-pause\"]",
+    "viewport": "390x844",
+    "automated_repro": true,
+    "repro_steps": [
+      "Start a run on v0.5.0-touch-fix with player centered in lane 1.",
+      "Tap the top-right virtual pause button [data-testid=\"btn-pause\"] on the 390x844 touch viewport.",
+      "Inspect state.scene and state.lane once pause_drawer opens."
+    ],
+    "expected_behavior": "pause_drawer opens cleanly while player remains in lane 1 with zero unintended steering.",
+    "actual_behavior": "pointerdown bubbles into [data-testid=\"touch-stage\"], shifting lane from 1 to 2 before the pause overlay renders.",
+    "root_cause": "btnPause omitted stopPropagation() on pointerdown/click and touchStage lacked an exclusion check for button/.hud-top targets.",
+    "evidence_screenshots": [
+      "repro/screenshots/BUG-002_buggy.png",
+      "repro/screenshots/BUG-002_fixed.png"
+    ]
+  },
+  {
+    "issue_id": "BUG-003",
+    "category": "gameplay_logic",
+    "severity": "P1",
+    "title": "Rapid double-tap on Dash button deducts energy twice and drives energy negative (-30)",
+    "git_tag": "v0.5.0-touch-fix",
+    "commit_sha": "b7f49b2292f364c1c003119a18c55b06974af3b7",
+    "fixed_in_tag": "v0.6.0-gold",
+    "fixed_commit_sha": "613db0b84710b63c8204bc17fa8c2b6aeaf528c0",
+    "scene_id": "dodge_lane",
+    "ui_selector": "[data-testid=\"btn-dash\"]",
+    "viewport": "390x844",
+    "automated_repro": true,
+    "repro_steps": [
+      "Start a run on v0.5.0-touch-fix with initial energy=50 (dash cost=40).",
+      "Rapidly double-tap [data-testid=\"btn-dash\"] within < 100ms.",
+      "Observe [data-testid=\"hud-energy\"] and state.energy."
+    ],
+    "expected_behavior": "First tap spends 40 energy leaving 10; second rapid tap is blocked by both cost check (>= 40) and 300ms debounce so energy stays 10.",
+    "actual_behavior": "Both taps execute (50 -> 10 -> -30), driving energy negative and rendering a red -30 value in the HUD.",
+    "root_cause": "triggerDash() checked state.energy > 0 instead of state.energy >= DASH_COST and lacked a double-tap cooldown guard.",
+    "evidence_screenshots": [
+      "repro/screenshots/BUG-003_buggy.png",
+      "repro/screenshots/BUG-003_fixed.png"
+    ]
+  },
+  {
+    "issue_id": "BUG-004",
+    "category": "layout_safe_area",
+    "severity": "P1",
+    "title": "Run completion score modal uses fixed 448px width and clips off-screen on 390x844 portrait",
+    "git_tag": "v0.4.0-mobile-beta",
+    "commit_sha": "07169f37849a6fee853b68481df1ce21d63d6ac7",
+    "fixed_in_tag": "v0.5.0-touch-fix",
+    "fixed_commit_sha": "b7f49b2292f364c1c003119a18c55b06974af3b7",
+    "scene_id": "score_modal",
+    "ui_selector": "[data-testid=\"score-modal\"]",
+    "viewport": "390x844",
+    "automated_repro": true,
+    "repro_steps": [
+      "Open v0.4.0-mobile-beta in a 390x844 mobile portrait context and complete a run.",
+      "Measure bounding box width and right edge of [data-testid=\"score-modal\"].",
+      "Compare modal right edge against window.innerWidth (390px)."
+    ],
+    "expected_behavior": "Score modal scales within 350px (<= 390px viewport) with balanced horizontal safe margins on both edges.",
+    "actual_behavior": "Score modal renders at width=448px with modalRight=419px, clipping 29px off the right edge of the 390px screen.",
+    "root_cause": ".score-modal-card in game-target/src/styles.css hardcoded width: 448px and min-width: 448px without mobile responsive clamping.",
+    "evidence_screenshots": [
+      "repro/screenshots/BUG-004_buggy.png",
+      "repro/screenshots/BUG-004_fixed.png"
+    ]
+  },
+  {
+    "issue_id": "BUG-005",
+    "category": "gameplay_logic",
+    "severity": "P0",
+    "title": "Active shield pickup fails to absorb obstacle collision and still deducts player HP",
+    "git_tag": "v0.5.0-touch-fix",
+    "commit_sha": "b7f49b2292f364c1c003119a18c55b06974af3b7",
+    "fixed_in_tag": "v0.6.0-gold",
+    "fixed_commit_sha": "613db0b84710b63c8204bc17fa8c2b6aeaf528c0",
+    "scene_id": "dodge_lane",
+    "ui_selector": "[data-testid=\"hud-shield\"]",
+    "viewport": "390x844",
+    "automated_repro": true,
+    "repro_steps": [
+      "Start a run on v0.5.0-touch-fix (hp=3) and collect a cyan shield orb so [data-testid=\"hud-shield\"] shows Shield: ACTIVE.",
+      "Collide with a plasma obstacle in the same lane.",
+      "Check state.hp, state.shieldActive, and lastCollisionEvent."
+    ],
+    "expected_behavior": "Active shield absorbs the barrier hit, resets shieldActive=false, and preserves hp=3.",
+    "actual_behavior": "Collision deducts hp from 3 to 2 while leaving shieldActive=true (obstacle_pierced_shield_bug).",
+    "root_cause": "Obstacle collision branch in tickSimulation() unconditionally decremented state.hp without checking or consuming state.shieldActive.",
+    "evidence_screenshots": [
+      "repro/screenshots/BUG-005_buggy.png",
+      "repro/screenshots/BUG-005_fixed.png"
+    ]
+  },
+  {
+    "issue_id": "BUG-006",
+    "category": "mobile_lifecycle",
+    "severity": "P1",
+    "title": "Background visibilitychange fails to auto-pause run and lets countdown timer drain",
+    "git_tag": "v0.5.0-touch-fix",
+    "commit_sha": "b7f49b2292f364c1c003119a18c55b06974af3b7",
+    "fixed_in_tag": "v0.6.0-gold",
+    "fixed_commit_sha": "613db0b84710b63c8204bc17fa8c2b6aeaf528c0",
+    "scene_id": "pause_drawer",
+    "ui_selector": "[data-testid=\"hud-timer\"]",
+    "viewport": "390x844",
+    "automated_repro": true,
+    "repro_steps": [
+      "Start a run on v0.5.0-touch-fix and trigger mobile background visibility transition (hidden=true).",
+      "Wait 450ms while backgrounded.",
+      "Compare [data-testid=\"hud-timer\"] / state.timeLeftMs and state.paused before and after the wait."
+    ],
+    "expected_behavior": "Run automatically transitions to pause_drawer with paused=true and 0ms timer drain during background suspension.",
+    "actual_behavior": "Run stays in dodge_lane with paused=false and drains ~467ms off timeLeftMs while backgrounded.",
+    "root_cause": "handleBackgroundState() in v0.5.0-touch-fix logged the event but left state.paused=false and never transitioned to pause_drawer.",
+    "evidence_screenshots": [
+      "repro/screenshots/BUG-006_buggy.png",
+      "repro/screenshots/BUG-006_fixed.png"
+    ]
+  },
+  {
+    "issue_id": "BUG-007",
+    "category": "onboarding",
+    "severity": "P0",
+    "title": "Dismissed touch tutorial leaves invisible pointer-blocking overlay over gameplay stage",
+    "git_tag": "v0.4.0-mobile-beta",
+    "commit_sha": "07169f37849a6fee853b68481df1ce21d63d6ac7",
+    "fixed_in_tag": "v0.5.0-touch-fix",
+    "fixed_commit_sha": "b7f49b2292f364c1c003119a18c55b06974af3b7",
+    "scene_id": "touch_tutorial",
+    "ui_selector": "[data-testid=\"tutorial-dismiss\"]",
+    "viewport": "390x844",
+    "automated_repro": true,
+    "repro_steps": [
+      "Start via [data-testid=\"btn-start-tutorial\"] on v0.4.0-mobile-beta.",
+      "Tap [data-testid=\"tutorial-dismiss\"] to dismiss onboarding.",
+      "Tap the right half of the track at (310, 420) and inspect elementFromPoint + state.lane."
+    ],
+    "expected_behavior": "Hit-testing at (310, 420) reaches #game-canvas and shifts lane from 1 to 2.",
+    "actual_behavior": "Invisible tutorial overlay still intercepts hit-testing at (310, 420) and lane stays stuck at 1.",
+    "root_cause": ".tutorial-overlay.dismissed applied opacity: 0 with pointer-events: auto and omitted display: none / .hidden.",
+    "evidence_screenshots": [
+      "repro/screenshots/BUG-007_buggy.png",
+      "repro/screenshots/BUG-007_fixed.png"
+    ]
+  },
+  {
+    "issue_id": "BUG-008",
+    "category": "storage_persistence",
+    "severity": "P1",
+    "title": "Best score persistence concatenates localStorage string with run score (120 + 50 -> 12050)",
+    "git_tag": "v0.5.0-touch-fix",
+    "commit_sha": "b7f49b2292f364c1c003119a18c55b06974af3b7",
+    "fixed_in_tag": "v0.6.0-gold",
+    "fixed_commit_sha": "613db0b84710b63c8204bc17fa8c2b6aeaf528c0",
+    "scene_id": "score_modal",
+    "ui_selector": "[data-testid=\"hud-best-score\"]",
+    "viewport": "390x844",
+    "automated_repro": true,
+    "repro_steps": [
+      "Seed localStorage key thumbpulse_best_score with \"120\" and reload v0.5.0-touch-fix.",
+      "Complete a run with runScore=50.",
+      "Read [data-testid=\"hud-best-score\"] and stored localStorage value."
+    ],
+    "expected_behavior": "Best score evaluates numeric Math.max(120, 50) and persists \"120\".",
+    "actual_behavior": "Best score concatenates string \"120\" + 50 and persists corrupted \"12050\".",
+    "root_cause": "saveBestScoreBuggy() applied JavaScript + operator directly on the raw localStorage string instead of Number() + Math.max().",
+    "evidence_screenshots": [
+      "repro/screenshots/BUG-008_buggy.png",
+      "repro/screenshots/BUG-008_fixed.png"
+    ]
+  },
+  {
+    "issue_id": "UX-009",
+    "category": "ux_ergonomics",
+    "severity": "P2",
+    "title": "Lack of visual rail-bump cue when swiping against outer lanes",
+    "git_tag": "v0.4.0-mobile-beta",
+    "commit_sha": "07169f37849a6fee853b68481df1ce21d63d6ac7",
+    "fixed_in_tag": "v0.5.0-touch-fix",
+    "fixed_commit_sha": "b7f49b2292f364c1c003119a18c55b06974af3b7",
+    "scene_id": "dodge_lane",
+    "ui_selector": "[data-testid=\"touch-stage\"]",
+    "viewport": "390x844",
+    "automated_repro": false,
+    "repro_steps": [
+      "Swipe rapidly toward lane 0 or lane 2 during a one-hand run.",
+      "Observe track edge feedback when hitting outer boundary."
+    ],
+    "expected_behavior": "Clear boundary clamp with subtle highlight on active lane column so players feel the lane limit.",
+    "actual_behavior": "No boundary feedback prior to v0.5.0 clamp fix.",
+    "root_cause": "Early prototype lacked edge-lane visual affordance alongside missing clamp logic.",
+    "evidence_screenshots": []
+  },
+  {
+    "issue_id": "UX-010",
+    "category": "ux_ergonomics",
+    "severity": "P2",
+    "title": "Dash button provides no visual cooldown state after activation",
+    "git_tag": "v0.4.0-mobile-beta",
+    "commit_sha": "07169f37849a6fee853b68481df1ce21d63d6ac7",
+    "fixed_in_tag": null,
+    "fixed_commit_sha": null,
+    "scene_id": "dodge_lane",
+    "ui_selector": "[data-testid=\"btn-dash\"]",
+    "viewport": "390x844",
+    "automated_repro": false,
+    "repro_steps": [
+      "Tap [data-testid=\"btn-dash\"] during an active run.",
+      "Observe button label and styling during the 300ms cooldown or when energy < 40."
+    ],
+    "expected_behavior": "Button dims or displays cooldown progress while dash is unavailable.",
+    "actual_behavior": "Button retains full gradient contrast even when energy is below 40.",
+    "root_cause": "syncUI() updates hudEnergy text but does not toggle disabled visual state on btnDash.",
+    "evidence_screenshots": []
+  },
+  {
+    "issue_id": "UX-011",
+    "category": "layout_safe_area",
+    "severity": "P2",
+    "title": "Score modal lacks visual distinction between new record and standard finish",
+    "git_tag": "v0.4.0-mobile-beta",
+    "commit_sha": "07169f37849a6fee853b68481df1ce21d63d6ac7",
+    "fixed_in_tag": "v0.5.0-touch-fix",
+    "fixed_commit_sha": "b7f49b2292f364c1c003119a18c55b06974af3b7",
+    "scene_id": "score_modal",
+    "ui_selector": "[data-testid=\"score-modal\"]",
+    "viewport": "390x844",
+    "automated_repro": false,
+    "repro_steps": [
+      "Complete two consecutive runs on 390x844 viewport.",
+      "Compare telemetry summary card styling."
+    ],
+    "expected_behavior": "Clean accent border and clear contrast hierarchy between Run Score and Best Record.",
+    "actual_behavior": "v0.4.0 used a harsh danger-red border even on normal run completions.",
+    "root_cause": "Prototype modal reused danger accent color instead of primary cyan accent.",
+    "evidence_screenshots": []
+  },
+  {
+    "issue_id": "UX-012",
+    "category": "onboarding",
+    "severity": "P2",
+    "title": "Touch tutorial lacks explicit visual indicator for left/right tap zones",
+    "git_tag": "v0.4.0-mobile-beta",
+    "commit_sha": "07169f37849a6fee853b68481df1ce21d63d6ac7",
+    "fixed_in_tag": null,
+    "fixed_commit_sha": null,
+    "scene_id": "touch_tutorial",
+    "ui_selector": "[data-testid=\"tutorial-overlay\"]",
+    "viewport": "390x844",
+    "automated_repro": false,
+    "repro_steps": [
+      "Open touch_tutorial from portrait_title.",
+      "Inspect onboarding copy and lane visual markers."
+    ],
+    "expected_behavior": "Text plus directional gesture iconography showing left/right swipe thresholds.",
+    "actual_behavior": "Text-only onboarding card without directional swipe arrows.",
+    "root_cause": "Minimalist first-pass onboarding card omitted inline SVG swipe glyphs.",
+    "evidence_screenshots": []
+  },
+  {
+    "issue_id": "UX-013",
+    "category": "visual_clarity",
+    "severity": "P3",
+    "title": "Portrait title screen lacks visible difficulty/controls quick-summary badge",
+    "git_tag": "v0.4.0-mobile-beta",
+    "commit_sha": "07169f37849a6fee853b68481df1ce21d63d6ac7",
+    "fixed_in_tag": null,
+    "fixed_commit_sha": null,
+    "scene_id": "portrait_title",
+    "ui_selector": "[data-testid=\"title-overlay\"]",
+    "viewport": "390x844",
+    "automated_repro": false,
+    "repro_steps": [
+      "Load portrait_title at 390x844.",
+      "Inspect first-screen information density above primary CTA buttons."
+    ],
+    "expected_behavior": "Displays target run duration (60s) and one-hand gesture summary right on the title card.",
+    "actual_behavior": "Title card shows version chip and description without explicit 60s survival goal badge.",
+    "root_cause": "Title overlay omitted goal metadata pill to keep initial markup minimal.",
+    "evidence_screenshots": []
+  },
+  {
+    "issue_id": "UX-014",
+    "category": "ux_ergonomics",
+    "severity": "P2",
+    "title": "Top-right pause button sits close to right bezel on single-hand thumb reach",
+    "git_tag": "v0.5.0-touch-fix",
+    "commit_sha": "b7f49b2292f364c1c003119a18c55b06974af3b7",
+    "fixed_in_tag": "v0.6.0-gold",
+    "fixed_commit_sha": "613db0b84710b63c8204bc17fa8c2b6aeaf528c0",
+    "scene_id": "dodge_lane",
+    "ui_selector": "[data-testid=\"btn-pause\"]",
+    "viewport": "390x844",
+    "automated_repro": false,
+    "repro_steps": [
+      "Reach top-right corner during active 390x844 portrait play.",
+      "Tap [data-testid=\"btn-pause\"] quickly."
+    ],
+    "expected_behavior": "Pause tap feels isolated from track gestures with zero accidental lane nudge.",
+    "actual_behavior": "Prior to v0.6.0 propagation fix, grazing the pause button shifted lanes unintentionally.",
+    "root_cause": "Shared stage container received pointerdown before HUD button isolation was added.",
+    "evidence_screenshots": []
+  },
+  {
+    "issue_id": "UX-015",
+    "category": "visual_clarity",
+    "severity": "P2",
+    "title": "HUD shield status uses plain text instead of high-contrast active cyan badge",
+    "git_tag": "v0.5.0-touch-fix",
+    "commit_sha": "b7f49b2292f364c1c003119a18c55b06974af3b7",
+    "fixed_in_tag": null,
+    "fixed_commit_sha": null,
+    "scene_id": "dodge_lane",
+    "ui_selector": "[data-testid=\"hud-shield\"]",
+    "viewport": "390x844",
+    "automated_repro": false,
+    "repro_steps": [
+      "Collect a shield orb on dodge_lane.",
+      "Glance at [data-testid=\"hud-shield\"] in the subbar."
+    ],
+    "expected_behavior": "Shield: ACTIVE highlights with cyan text/pill glow to reinforce canvas aura.",
+    "actual_behavior": "Text changes to Shield: ACTIVE in neutral white font.",
+    "root_cause": "Subbar spans share uniform text styling without state-specific accent classes.",
+    "evidence_screenshots": []
+  },
+  {
+    "issue_id": "UX-016",
+    "category": "mobile_lifecycle",
+    "severity": "P2",
+    "title": "Pause drawer does not distinguish manual pause vs background auto-pause reason",
+    "git_tag": "v0.5.0-touch-fix",
+    "commit_sha": "b7f49b2292f364c1c003119a18c55b06974af3b7",
+    "fixed_in_tag": null,
+    "fixed_commit_sha": null,
+    "scene_id": "pause_drawer",
+    "ui_selector": "[data-testid=\"pause-overlay\"]",
+    "viewport": "390x844",
+    "automated_repro": false,
+    "repro_steps": [
+      "Trigger background visibility switch to enter pause_drawer.",
+      "Read pause overlay heading and subtitle copy."
+    ],
+    "expected_behavior": "Copy clarifies Auto-Paused when app moved to background so returning players understand why the run paused.",
+    "actual_behavior": "Displays generic Run Paused heading regardless of trigger source.",
+    "root_cause": "Pause card markup is static and does not bind state.backgroundPaused to subtitle text.",
+    "evidence_screenshots": []
+  },
+  {
+    "issue_id": "UX-017",
+    "category": "visual_clarity",
+    "severity": "P3",
+    "title": "Score modal does not highlight distance to personal best",
+    "git_tag": "v0.5.0-touch-fix",
+    "commit_sha": "b7f49b2292f364c1c003119a18c55b06974af3b7",
+    "fixed_in_tag": null,
+    "fixed_commit_sha": null,
+    "scene_id": "score_modal",
+    "ui_selector": "[data-testid=\"modal-best\"]",
+    "viewport": "390x844",
+    "automated_repro": false,
+    "repro_steps": [
+      "Finish a run below existing personal best.",
+      "Inspect [data-testid=\"score-modal\"] stat boxes."
+    ],
+    "expected_behavior": "Shows points remaining to beat personal best to encourage immediate replay.",
+    "actual_behavior": "Displays raw Run Score and Best Record side by side without comparison hint.",
+    "root_cause": "Telemetry summary focused strictly on core score metrics.",
+    "evidence_screenshots": []
+  },
+  {
+    "issue_id": "UX-018",
+    "category": "visual_clarity",
+    "severity": "P2",
+    "title": "Obstacle hit and shield absorption lack brief canvas flash feedback",
+    "git_tag": "v0.5.0-touch-fix",
+    "commit_sha": "b7f49b2292f364c1c003119a18c55b06974af3b7",
+    "fixed_in_tag": null,
+    "fixed_commit_sha": null,
+    "scene_id": "dodge_lane",
+    "ui_selector": "#game-canvas",
+    "viewport": "390x844",
+    "automated_repro": false,
+    "repro_steps": [
+      "Collide with a barrier with or without shield active.",
+      "Watch canvas feedback around the runner ship."
+    ],
+    "expected_behavior": "Short 120ms screen-edge flash or expanding ring indicates shield break or HP hit.",
+    "actual_behavior": "Shield ring disappears immediately without transitional ripple frames.",
+    "root_cause": "Renderer reflects instantaneous boolean state without short hit-flash timer.",
+    "evidence_screenshots": []
+  },
+  {
+    "issue_id": "UX-019",
+    "category": "ux_ergonomics",
+    "severity": "P3",
+    "title": "Bottom thumb bar lacks left-handed layout mirror toggle",
+    "git_tag": "v0.6.0-gold",
+    "commit_sha": "613db0b84710b63c8204bc17fa8c2b6aeaf528c0",
+    "fixed_in_tag": null,
+    "fixed_commit_sha": null,
+    "scene_id": "dodge_lane",
+    "ui_selector": ".thumb-bar",
+    "viewport": "390x844",
+    "automated_repro": false,
+    "repro_steps": [
+      "Play one-handed using left thumb on 390x844 portrait.",
+      "Check whether pause/dash controls can be mirrored."
+    ],
+    "expected_behavior": "Optional one-hand ergonomic preset lets left-handed players swap top pause side.",
+    "actual_behavior": "Pause button is permanently fixed at top-right.",
+    "root_cause": "Single fixed portrait HUD layout shipped in v0.6.0-gold.",
+    "evidence_screenshots": []
+  },
+  {
+    "issue_id": "UX-020",
+    "category": "ux_ergonomics",
+    "severity": "P3",
+    "title": "Speedrunners request subtle 300ms cooldown indicator on Dash button",
+    "git_tag": "v0.6.0-gold",
+    "commit_sha": "613db0b84710b63c8204bc17fa8c2b6aeaf528c0",
+    "fixed_in_tag": null,
+    "fixed_commit_sha": null,
+    "scene_id": "dodge_lane",
+    "ui_selector": "[data-testid=\"btn-dash\"]",
+    "viewport": "390x844",
+    "automated_repro": false,
+    "repro_steps": [
+      "Trigger Dash on v0.6.0-gold and prepare the next chained Dash.",
+      "Observe [data-testid=\"btn-dash\"] during the 300ms debounce window."
+    ],
+    "expected_behavior": "Brief opacity/ring cue signals exact moment the 300ms debounce expires.",
+    "actual_behavior": "Debounce protects energy accurately, but button appearance stays static.",
+    "root_cause": "Debounce check is purely engine-side without HUD progress bar binding.",
+    "evidence_screenshots": []
+  }
+]

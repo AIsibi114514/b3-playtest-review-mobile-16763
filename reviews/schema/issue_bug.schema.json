@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://thumbpulse.example.invalid/schemas/issue_bug.schema.json",
+  "title": "ThumbPulse Dodge Anchored Issue and Bug Record",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "issue_id",
+    "category",
+    "severity",
+    "title",
+    "git_tag",
+    "commit_sha",
+    "fixed_in_tag",
+    "fixed_commit_sha",
+    "scene_id",
+    "ui_selector",
+    "viewport",
+    "automated_repro",
+    "repro_steps",
+    "expected_behavior",
+    "actual_behavior",
+    "root_cause",
+    "evidence_screenshots"
+  ],
+  "properties": {
+    "issue_id": { "type": "string", "pattern": "^(BUG|UX)-[0-9]{3}$" },
+    "category": {
+      "type": "string",
+      "enum": [
+        "touch_input",
+        "layout_safe_area",
+        "gameplay_logic",
+        "mobile_lifecycle",
+        "storage_persistence",
+        "ux_ergonomics",
+        "visual_clarity",
+        "onboarding"
+      ]
+    },
+    "severity": { "type": "string", "enum": ["P0", "P1", "P2", "P3"] },
+    "title": { "type": "string", "minLength": 6 },
+    "git_tag": {
+      "type": "string",
+      "enum": ["v0.4.0-mobile-beta", "v0.5.0-touch-fix", "v0.6.0-gold"]
+    },
+    "commit_sha": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+    "fixed_in_tag": {
+      "type": ["string", "null"],
+      "enum": ["v0.5.0-touch-fix", "v0.6.0-gold", null]
+    },
+    "fixed_commit_sha": {
+      "type": ["string", "null"],
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "scene_id": {
+      "type": "string",
+      "enum": [
+        "portrait_title",
+        "touch_tutorial",
+        "dodge_lane",
+        "pause_drawer",
+        "score_modal"
+      ]
+    },
+    "ui_selector": { "type": "string", "minLength": 3 },
+    "viewport": { "type": "string", "const": "390x844" },
+    "automated_repro": { "type": "boolean" },
+    "repro_steps": {
+      "type": "array",
+      "minItems": 2,
+      "items": { "type": "string", "minLength": 6 }
+    },
+    "expected_behavior": { "type": "string", "minLength": 10 },
+    "actual_behavior": { "type": "string", "minLength": 10 },
+    "root_cause": { "type": "string", "minLength": 10 },
+    "evidence_screenshots": {
+      "type": "array",
+      "items": { "type": "string", "pattern": "^repro/screenshots/BUG-[0-9]{3}_(buggy|fixed)\\.png$" }
+    }
+  }
+}
