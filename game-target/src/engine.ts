@@ -1,9 +1,10 @@
 import type { EntityKind, GameState } from "./types";
 
-export const APP_VERSION = "0.5.0-touch-fix";
+export const APP_VERSION = "0.6.0-gold";
 export const BEST_SCORE_STORAGE_KEY = "thumbpulse_best_score";
 export const PLAYER_Y = 0.78;
 export const DASH_COST = 40;
+export const DASH_COOLDOWN_MS = 300;
 export const INITIAL_ENERGY = 50;
 export const INITIAL_TIME_MS = 60_000;
 
@@ -22,15 +23,18 @@ export function loadBestScoreRaw(): string {
   }
 }
 
-// BUG-008 (v0.4.0-mobile-beta): concatenates string from localStorage with numeric runScore
-export function saveBestScoreBuggy(runScore: number): string {
+// FIX BUG-008 (v0.6.0-gold): strictly parse numeric best score and persist Math.max
+export function saveBestScoreSafe(runScore: number): string {
   try {
-    const prev = window.localStorage.getItem(BEST_SCORE_STORAGE_KEY);
-    const updated = prev && prev !== "0" ? prev + runScore : String(runScore);
-    window.localStorage.setItem(BEST_SCORE_STORAGE_KEY, updated);
-    return updated;
+    const raw = window.localStorage.getItem(BEST_SCORE_STORAGE_KEY);
+    const parsed = raw !== null ? Number(raw) : 0;
+    const prevBest = Number.isFinite(parsed) && parsed >= 0 ? Math.floor(parsed) : 0;
+    const nextBest = Math.max(prevBest, Math.max(0, Math.floor(runScore)));
+    const serialized = String(nextBest);
+    window.localStorage.setItem(BEST_SCORE_STORAGE_KEY, serialized);
+    return serialized;
   } catch {
-    return String(runScore);
+    return String(Math.max(0, Math.floor(runScore)));
   }
 }
 
@@ -89,10 +93,11 @@ export function shiftLane(state: GameState, dir: -1 | 1): void {
   state.laneFrozen = false;
 }
 
-// BUG-003 (v0.4.0-mobile-beta): checks energy > 0 instead of >= DASH_COST and lacks double-tap debounce
+// FIX BUG-003 (v0.6.0-gold): require full DASH_COST and enforce 300ms double-tap debounce
 export function triggerDash(state: GameState, nowMs: number): boolean {
-  if (state.energy > 0) {
-    state.energy = state.energy - DASH_COST;
+  const cooldownElapsed = state.lastDashAt === 0 || nowMs - state.lastDashAt >= DASH_COOLDOWN_MS;
+  if (state.energy >= DASH_COST && cooldownElapsed) {
+    state.energy = Math.max(0, state.energy - DASH_COST);
     state.dashFrames = 18;
     state.lastDashAt = nowMs;
     state.score += 15;
@@ -122,7 +127,7 @@ export function finishRun(state: GameState, overrideScore?: number): void {
   if (typeof overrideScore === "number") {
     state.score = overrideScore;
   }
-  state.bestScoreRaw = saveBestScoreBuggy(state.score);
+  state.bestScoreRaw = saveBestScoreSafe(state.score);
   state.scene = "score_modal";
   state.paused = true;
 }
@@ -166,11 +171,14 @@ export function tickSimulation(state: GameState, dtMs: number): void {
         state.score += 10;
         state.lastCollisionEvent = "shield_acquired";
       } else if (entity.kind === "obstacle") {
-        // BUG-005 (v0.5.0-touch-fix): forgets to consume shieldActive and protect HP on collision
+        // FIX BUG-005 (v0.6.0-gold): consume active shield to absorb obstacle hit with zero HP loss
+        if (state.shieldActive) {
+          state.shieldActive = false;
+          state.lastCollisionEvent = "shield_blocked_obstacle";
+          continue;
+        }
         state.hp = Math.max(0, state.hp - 1);
-        state.lastCollisionEvent = state.shieldActive
-          ? "obstacle_pierced_shield_bug"
-          : "obstacle_damage";
+        state.lastCollisionEvent = "obstacle_damage";
         if (state.hp <= 0) {
           finishRun(state);
           return;

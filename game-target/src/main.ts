@@ -165,26 +165,28 @@ function syncUI(): void {
 // Track touch/pointer swipe and tap-half on stage
 let pointerStartX: number | null = null;
 
-// BUG-002 (v0.4.0-mobile-beta): does NOT ignore clicks bubbling up from .btn-pause inside touchStage
+// FIX BUG-002 (v0.6.0-gold): ignore pointer events on HUD buttons / overlays so pause never shifts lanes
 touchStage.addEventListener("pointerdown", (e: PointerEvent) => {
   if (state.scene !== "dodge_lane" || state.paused) return;
-  // Also blocked naturally by tutorialOverlay when BUG-007 leaves it covering stage
-  if ((e.target as HTMLElement).closest('[data-testid="tutorial-overlay"]')) {
+  const target = e.target as HTMLElement;
+  if (
+    target.closest("button") ||
+    target.closest(".hud-top") ||
+    target.closest(".hud-subbar") ||
+    target.closest(".overlay")
+  ) {
     return;
   }
   pointerStartX = e.clientX;
-  // Immediate tap-to-shift responsiveness when tapping left/right halves
-  const rect = touchStage.getBoundingClientRect();
-  const relX = e.clientX - rect.left;
-  if ((e.target as HTMLElement).closest('[data-testid="btn-pause"]')) {
-    // Accidental click-through lane shift when tapping top-right pause button!
-    shiftLane(state, relX >= rect.width / 2 ? 1 : -1);
-    syncUI();
-  }
 });
 
 touchStage.addEventListener("pointerup", (e: PointerEvent) => {
   if (pointerStartX === null || state.scene !== "dodge_lane" || state.paused) {
+    pointerStartX = null;
+    return;
+  }
+  const target = e.target as HTMLElement;
+  if (target.closest("button") || target.closest(".hud-top") || target.closest(".overlay")) {
     pointerStartX = null;
     return;
   }
@@ -223,8 +225,13 @@ btnTutDismiss.addEventListener("click", (e) => {
   syncUI();
 });
 
-// BUG-002: omits stopPropagation so pointerdown already reached touchStage
-btnPause.addEventListener("click", () => {
+// FIX BUG-002 (v0.6.0-gold): stop both pointerdown and click propagation on pause button
+btnPause.addEventListener("pointerdown", (e) => {
+  e.stopPropagation();
+});
+
+btnPause.addEventListener("click", (e) => {
+  e.stopPropagation();
   if (state.scene !== "dodge_lane") return;
   state.paused = true;
   state.scene = "pause_drawer";
@@ -271,17 +278,23 @@ btnDash.addEventListener("click", () => {
   syncUI();
 });
 
-// BUG-006 (v0.5.0-touch-fix): background visibilitychange logs flag but fails to pause timer/countdown
+// FIX BUG-006 (v0.6.0-gold): automatically pause run & freeze timer on mobile background transition
 function handleBackgroundState(hidden: boolean): void {
-  if (hidden && state.scene === "dodge_lane") {
-    state.backgroundPaused = false;
-    state.lastCollisionEvent = "background_timer_still_running";
+  if (hidden && state.scene === "dodge_lane" && !state.paused) {
+    state.paused = true;
+    state.backgroundPaused = true;
+    state.scene = "pause_drawer";
+    state.lastCollisionEvent = "background_auto_paused";
     syncUI();
   }
 }
 
 document.addEventListener("visibilitychange", () => {
   handleBackgroundState(document.hidden);
+});
+
+window.addEventListener("pagehide", () => {
+  handleBackgroundState(true);
 });
 
 let lastFrameTs = performance.now();
