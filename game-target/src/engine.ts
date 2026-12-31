@@ -1,6 +1,6 @@
 import type { EntityKind, GameState } from "./types";
 
-export const APP_VERSION = "0.4.0-mobile-beta";
+export const APP_VERSION = "0.5.0-touch-fix";
 export const BEST_SCORE_STORAGE_KEY = "thumbpulse_best_score";
 export const PLAYER_Y = 0.78;
 export const DASH_COST = 40;
@@ -83,17 +83,10 @@ export function resetRunState(state: GameState, showTutorial: boolean): void {
   state.scrollOffset = 0;
 }
 
-// BUG-001 (v0.4.0-mobile-beta): missing [0, 2] lane clamp allows out-of-bounds lane & freezes control
+// FIX BUG-001 (v0.5.0-touch-fix): clamp lane strictly within [0, 2]
 export function shiftLane(state: GameState, dir: -1 | 1): void {
-  if (state.laneFrozen) {
-    return;
-  }
-  const targetLane = state.lane + dir;
-  state.lane = targetLane;
-  if (targetLane < 0 || targetLane > 2) {
-    state.laneFrozen = true;
-    state.lastCollisionEvent = `lane_oob_${targetLane}`;
-  }
+  state.lane = Math.max(0, Math.min(2, state.lane + dir));
+  state.laneFrozen = false;
 }
 
 // BUG-003 (v0.4.0-mobile-beta): checks energy > 0 instead of >= DASH_COST and lacks double-tap debounce
@@ -151,7 +144,7 @@ export function tickSimulation(state: GameState, dtMs: number): void {
   if (Math.floor((state.elapsedMs - dtMs) / 1100) < Math.floor(state.elapsedMs / 1100)) {
     const lane = Math.floor(nextRandom(state) * 3);
     const roll = nextRandom(state);
-    const kind: EntityKind = roll < 0.72 ? "obstacle" : "pulse_orb";
+    const kind: EntityKind = roll < 0.65 ? "obstacle" : roll < 0.82 ? "shield" : "pulse_orb";
     spawnEntity(state, kind, lane, -0.08, 0.016);
   }
 
@@ -168,9 +161,16 @@ export function tickSimulation(state: GameState, dtMs: number): void {
         state.score += 25;
         state.energy = Math.min(state.maxEnergy, state.energy + 15);
         state.lastCollisionEvent = "orb_collected";
+      } else if (entity.kind === "shield") {
+        state.shieldActive = true;
+        state.score += 10;
+        state.lastCollisionEvent = "shield_acquired";
       } else if (entity.kind === "obstacle") {
+        // BUG-005 (v0.5.0-touch-fix): forgets to consume shieldActive and protect HP on collision
         state.hp = Math.max(0, state.hp - 1);
-        state.lastCollisionEvent = "obstacle_damage";
+        state.lastCollisionEvent = state.shieldActive
+          ? "obstacle_pierced_shield_bug"
+          : "obstacle_damage";
         if (state.hp <= 0) {
           finishRun(state);
           return;

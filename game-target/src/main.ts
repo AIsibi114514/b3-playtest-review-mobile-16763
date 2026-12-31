@@ -154,9 +154,9 @@ function syncUI(): void {
 
   if (state.scene === "touch_tutorial") {
     tutorialOverlay.classList.remove("hidden", "dismissed");
-  } else if (state.tutorialDismissed && !tutorialOverlay.classList.contains("hidden")) {
-    // BUG-007 (v0.4.0-mobile-beta): marks .dismissed (opacity:0) without adding .hidden
-    tutorialOverlay.classList.add("dismissed");
+  } else {
+    // FIX BUG-007 (v0.5.0-touch-fix): remove overlay from layout and pointer hit-testing
+    tutorialOverlay.classList.add("hidden", "dismissed");
   }
 
   renderTrackCanvas(canvas, state);
@@ -219,8 +219,7 @@ btnTutDismiss.addEventListener("click", (e) => {
   e.stopPropagation();
   state.tutorialDismissed = true;
   state.scene = "dodge_lane";
-  // BUG-007: leaves tutorialOverlay visible in hit-testing via .dismissed instead of .hidden
-  tutorialOverlay.classList.add("dismissed");
+  tutorialOverlay.classList.add("hidden", "dismissed");
   syncUI();
 });
 
@@ -272,6 +271,19 @@ btnDash.addEventListener("click", () => {
   syncUI();
 });
 
+// BUG-006 (v0.5.0-touch-fix): background visibilitychange logs flag but fails to pause timer/countdown
+function handleBackgroundState(hidden: boolean): void {
+  if (hidden && state.scene === "dodge_lane") {
+    state.backgroundPaused = false;
+    state.lastCollisionEvent = "background_timer_still_running";
+    syncUI();
+  }
+}
+
+document.addEventListener("visibilitychange", () => {
+  handleBackgroundState(document.hidden);
+});
+
 let lastFrameTs = performance.now();
 function loop(now: number): void {
   const dt = Math.min(50, Math.max(0, now - lastFrameTs));
@@ -317,9 +329,8 @@ window.__THUMBPULSE__ = {
     finishRun(state, score);
     syncUI();
   },
-  simulateBackgroundVisibility: (_hidden: boolean) => {
-    // v0.4.0 has no background visibility lifecycle handling
-    syncUI();
+  simulateBackgroundVisibility: (hidden: boolean) => {
+    handleBackgroundState(hidden);
   },
 };
 
