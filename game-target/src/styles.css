@@ -1,0 +1,236 @@
+:root {
+  --bg: #070b18;
+  --panel: rgba(15, 23, 42, 0.94);
+  --border: rgba(56, 189, 248, 0.35);
+  --text: #f8fafc;
+  --muted: #94a3b8;
+  --accent: #38bdf8;
+  --danger: #f43f5e;
+  --gold: #facc15;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  touch-action: manipulation;
+}
+
+#app {
+  position: relative;
+  width: 100%;
+  max-width: 390px;
+  height: 844px;
+  margin: 0 auto;
+  background: #090f24;
+  display: flex;
+  flex-direction: column;
+}
+
+.hud-top {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr) auto;
+  gap: 6px;
+  padding: 12px 12px 8px;
+  background: rgba(9, 15, 36, 0.92);
+  border-bottom: 1px solid var(--border);
+  z-index: 10;
+}
+
+.hud-pill {
+  background: rgba(30, 41, 59, 0.9);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  border-radius: 10px;
+  padding: 6px 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.hud-label {
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+
+.hud-value {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.hud-value.negative {
+  color: var(--danger);
+}
+
+.hud-subbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 14px;
+  font-size: 12px;
+  background: rgba(15, 23, 42, 0.85);
+  border-bottom: 1px solid rgba(56, 189, 248, 0.18);
+  z-index: 10;
+}
+
+.stage-wrap {
+  position: relative;
+  flex: 1;
+  width: 100%;
+  overflow: hidden;
+  touch-action: none;
+}
+
+#game-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.thumb-bar {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr 1fr;
+  gap: 10px;
+  padding: 12px 14px 20px;
+  background: rgba(9, 15, 36, 0.96);
+  border-top: 1px solid var(--border);
+  z-index: 10;
+}
+
+.btn {
+  appearance: none;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: rgba(30, 41, 59, 0.95);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 700;
+  padding: 12px 10px;
+  cursor: pointer;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #0284c7, #38bdf8);
+  color: #04111f;
+  border-color: #7dd3fc;
+}
+
+.btn-dash {
+  background: linear-gradient(135deg, #7c3aed, #38bdf8);
+  color: #ffffff;
+  border-color: #a78bfa;
+}
+
+.btn-pause {
+  min-width: 44px;
+  padding: 6px 10px;
+  font-size: 13px;
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(5, 9, 22, 0.84);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 25;
+}
+
+.overlay.hidden {
+  display: none;
+}
+
+/* BUG-007 (v0.4.0-mobile-beta): dismissed tutorial hides visually via opacity: 0
+   but forgets pointer-events: none / display: none, blocking touch taps beneath */
+.tutorial-overlay.dismissed {
+  opacity: 0;
+  pointer-events: auto;
+}
+
+.card {
+  width: 100%;
+  max-width: 340px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 22px 18px;
+  text-align: center;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+}
+
+/* BUG-004 (v0.4.0-mobile-beta): hardcoded desktop modal width 448px overflows 390px mobile screen */
+.score-modal-card {
+  width: 448px;
+  min-width: 448px;
+  max-width: none;
+  background: var(--panel);
+  border: 1px solid #f43f5e;
+  border-radius: 18px;
+  padding: 24px 20px;
+  text-align: center;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.65);
+}
+
+.title-logo {
+  font-size: 28px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  background: linear-gradient(90deg, #38bdf8, #c084fc);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  margin: 0 0 8px;
+}
+
+.subtitle {
+  color: var(--muted);
+  font-size: 13px;
+  margin: 0 0 18px;
+  line-height: 1.5;
+}
+
+.version-chip {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  color: #7dd3fc;
+  background: rgba(56, 189, 248, 0.14);
+  border: 1px solid rgba(56, 189, 248, 0.4);
+  border-radius: 999px;
+  padding: 3px 10px;
+  margin-bottom: 12px;
+}
+
+.stat-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 14px 0 18px;
+}
+
+.stat-box {
+  background: rgba(30, 41, 59, 0.85);
+  border-radius: 12px;
+  padding: 10px;
+}
+
+.btn-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
